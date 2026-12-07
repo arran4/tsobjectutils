@@ -3,9 +3,7 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   transform: {
-    '^.+\\.tsx?
-};
-: [
+    '^.+\\.tsx?$': [
       'ts-jest',
       { tsconfig: { module: 'CommonJS', moduleResolution: 'node' } },
     ],
