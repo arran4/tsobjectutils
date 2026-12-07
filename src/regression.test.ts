@@ -25,16 +25,14 @@ describe('conversion regressions', () => {
   test('retains Date identity and epoch seconds', () => {
     const value = new Date(0);
     expect(GetDatePropOrThrow({ value }, 'value')).toBe(value);
-    expect(GetDatePropOrThrow({ value: -1 }, 'value')).toEqual(
-      new Date(-1000)
-    );
+    expect(GetDatePropOrThrow({ value: -1 }, 'value')).toEqual(new Date(-1000));
   });
 
   test('lazy defaults run only when conversion fails', () => {
     const fallback = jest.fn(() => 'fallback');
-    expect(GetStringPropOrDefaultFunction({ value: '' }, 'value', fallback)).toBe(
-      ''
-    );
+    expect(
+      GetStringPropOrDefaultFunction({ value: '' }, 'value', fallback)
+    ).toBe('');
     expect(fallback).not.toHaveBeenCalled();
     expect(GetStringPropOrDefaultFunction(null, 'value', fallback)).toBe(
       'fallback'
