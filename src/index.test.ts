@@ -1,3 +1,5 @@
+import { describe, it, test } from 'node:test';
+import { expect } from 'expect';
 import {
   GetDateArrayPropOrDefault,
   GetDateArrayPropOrDefaultFunction,
@@ -76,7 +78,7 @@ import {
   GetTypedRegExpPropOrDefault,
   GetTypedRegExpArrayPropOrThrow,
   GetTypedRegExpArrayPropOrDefault,
-} from './index';
+} from './index.js';
 
 describe('strings', () => {
   test('PropOrDefaultFunction', () => {

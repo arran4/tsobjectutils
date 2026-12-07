@@ -1,3 +1,5 @@
+import { describe, mock, test } from 'node:test';
+import { expect } from 'expect';
 import {
   GetDatePropOrDefault,
   GetDatePropOrDefaultFunction,
@@ -7,12 +9,11 @@ import {
   GetObjectFunctionPropOrDefault,
   GetRegExpPropOrDefault,
   GetStringPropOrDefaultFunction,
-} from './index';
+} from './index.js';
 
 describe('conversion regressions', () => {
-  test.each([null, {}, [], /x/, Object.create(null)])(
-    'rejects non-Date object values',
-    (value) => {
+  test('rejects non-Date object values', () => {
+    for (const value of [null, {}, [], /x/, Object.create(null)]) {
       expect(() => GetDatePropOrThrow({ value }, 'value')).toThrow();
       const fallback = new Date(0);
       expect(GetDatePropOrDefault({ value }, 'value', fallback)).toBe(fallback);
@@ -20,7 +21,7 @@ describe('conversion regressions', () => {
         GetDatePropOrDefaultFunction({ value }, 'value', () => fallback)
       ).toBe(fallback);
     }
-  );
+  });
 
   test('retains Date identity and epoch seconds', () => {
     const value = new Date(0);
@@ -29,21 +30,21 @@ describe('conversion regressions', () => {
   });
 
   test('lazy defaults run only when conversion fails', () => {
-    const fallback = jest.fn(() => 'fallback');
+    const fallback = mock.fn(() => 'fallback');
     expect(
       GetStringPropOrDefaultFunction({ value: '' }, 'value', fallback)
     ).toBe('');
-    expect(fallback).not.toHaveBeenCalled();
+    expect(fallback.mock.calls).toHaveLength(0);
     expect(GetStringPropOrDefaultFunction(null, 'value', fallback)).toBe(
       'fallback'
     );
-    expect(fallback).toHaveBeenCalledTimes(1);
+    expect(fallback.mock.calls).toHaveLength(1);
 
-    const numberFallback = jest.fn(() => 42);
+    const numberFallback = mock.fn(() => 42);
     expect(
       GetNumberPropOrDefaultFunction({ value: 0 }, 'value', numberFallback)
     ).toBe(0);
-    expect(numberFallback).not.toHaveBeenCalled();
+    expect(numberFallback.mock.calls).toHaveLength(0);
     expect(GetNumberPropOrThrow({ value: 'invalid' }, 'value')).toBeNaN();
   });
 
