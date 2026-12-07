@@ -401,7 +401,7 @@ jobs:
   publisher:
     name: Release Publisher
     needs: [route, release-ready]
-    if: ${{ needs.route.outputs.run_publisher == 'true' }}
+    if: ${{ always() && needs.route.result == 'success' && needs.release-ready.result == 'success' && needs.route.outputs.run_publisher == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -507,6 +507,17 @@ jobs:
           add-paths: |
             package.json
             package-lock.json
+
+  verify-publication:
+    name: Verify requested publication ran
+    needs: [route, publisher]
+    if: ${{ always() && needs.route.outputs.run_publisher == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require publisher success
+        env:
+          PUBLISHER_RESULT: ${{ needs.publisher.result }}
+        run: test "$PUBLISHER_RESULT" = success
 
   maintenance:
     name: Monthly Maintenance
