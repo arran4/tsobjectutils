@@ -99,7 +99,7 @@ By relying on these helpers you gain:
 
 ## Running tests
 
-Use `npm test` to run the Jest suite and verify the utilities.
+Use `npm test` to compile and run the test suite with Node.js 24 or later.
 
 ## Links
 
