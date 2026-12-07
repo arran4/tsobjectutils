@@ -222,8 +222,8 @@ export function GetDatePropOrThrow(
   if (props) {
     if (prop in props) {
       const v = props[prop];
-      if (typeof v === 'object') {
-        return v as Date;
+      if (v instanceof Date) {
+        return v;
       } else if (typeof v === 'string') {
         return new Date(v as string);
       } else if (typeof v === 'number') {
