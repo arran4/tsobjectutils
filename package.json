@@ -6,7 +6,7 @@
   "types": "dist/index.d.ts",
   "type": "module",
   "scripts": {
-    "test": "tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\"",
+    "test": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\"",
     "build": "tsc && node scripts/check-package.mjs",
     "prepublish": "tsc",
     "lint": "eslint 'src/**/*.{ts,tsx}'"
