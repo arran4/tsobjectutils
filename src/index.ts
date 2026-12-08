@@ -17,6 +17,10 @@ export function GetStringPropOrDefaultFunction(
   return defaultFunction();
 }
 
+type ArrayInput<T extends readonly unknown[], Item> = T extends unknown[]
+  ? Item[]
+  : readonly Item[];
+
 export type PropsFromType<Type> = Type extends string
   ? string | number
   : Type extends number
@@ -26,17 +30,17 @@ export type PropsFromType<Type> = Type extends string
       : Type extends RegExp
         ? RegExp | string
         : Type extends readonly string[]
-          ? ReadonlyArray<string | number>
+          ? ArrayInput<Type, string | number>
           : Type extends readonly number[]
-            ? ReadonlyArray<number | string>
+            ? ArrayInput<Type, number | string>
             : Type extends readonly boolean[]
-              ? ReadonlyArray<boolean | string | number>
+              ? ArrayInput<Type, boolean | string | number>
               : Type extends readonly bigint[]
-                ? ReadonlyArray<bigint | string | number>
+                ? ArrayInput<Type, bigint | string | number>
                 : Type extends readonly Date[]
-                  ? ReadonlyArray<Date | number | string>
+                  ? ArrayInput<Type, Date | number | string>
                   : Type extends readonly RegExp[]
-                    ? ReadonlyArray<RegExp | string>
+                    ? ArrayInput<Type, RegExp | string>
                     : Type extends boolean
                       ? boolean | string | number
                       : Type extends bigint
