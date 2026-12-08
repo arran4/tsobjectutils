@@ -1116,3 +1116,122 @@ export function GetObjectPropOrDefaultFunctionAllowNull<Y>(
   } catch {}
   return defaultValue();
 }
+
+// The fallback is deliberately evaluated outside the catch block.
+function withDefault<T, R>(read: () => T, fallback: () => R): T | R {
+  try {
+    return read();
+  } catch {}
+  return fallback();
+}
+
+export function GetUnknownPropOrThrow(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  message?: string
+): unknown {
+  if (props && prop in props) {
+    return props[prop];
+  }
+  throw new Error(message ?? `${prop} not found in ${typeof props}`);
+}
+
+export function GetUnknownPropOrDefault(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: unknown
+): unknown {
+  return GetUnknownPropOrDefaultFunction(props, prop, () => defaultValue);
+}
+
+export function GetUnknownPropOrDefaultFunction(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => unknown
+): unknown {
+  return withDefault(
+    () => GetUnknownPropOrThrow(props, prop),
+    defaultFunction
+  );
+}
+
+function coerceBoolean(value: unknown): boolean {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  if (typeof value === 'number') {
+    if (value === 0) return false;
+    if (value === 1) return true;
+  }
+  if (typeof value === 'string') {
+    switch (value.trim().toLowerCase()) {
+      case 'true':
+      case '1':
+        return true;
+      case 'false':
+      case '0':
+        return false;
+    }
+  }
+  throw new Error('Value is not a recognized boolean representation');
+}
+
+export function GetBooleanPropOrThrowCoerce(
+  props: Record<string, unknown> | undefined | null,
+  prop: string
+): boolean {
+  return coerceBoolean(GetUnknownPropOrThrow(props, prop));
+}
+
+export function GetBooleanPropOrDefaultCoerce(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: boolean
+): boolean {
+  return GetBooleanPropOrDefaultFunctionCoerce(props, prop, () => defaultValue);
+}
+
+export function GetBooleanPropOrDefaultFunctionCoerce(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => boolean
+): boolean {
+  return withDefault(
+    () => GetBooleanPropOrThrowCoerce(props, prop),
+    defaultFunction
+  );
+}
+
+export function GetBooleanArrayPropOrThrowCoerce(
+  props: Record<string, unknown> | undefined | null,
+  prop: string
+): boolean[] {
+  const value = GetUnknownPropOrThrow(props, prop);
+  if (!Array.isArray(value)) {
+    throw new Error(`${prop} not found as boolean[]`);
+  }
+  return Array.from(value, coerceBoolean);
+}
+
+export function GetBooleanArrayPropOrDefaultCoerce<R>(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: R
+): boolean[] | R {
+  return GetBooleanArrayPropOrDefaultFunctionCoerce(
+    props,
+    prop,
+    () => defaultValue
+  );
+}
+
+export function GetBooleanArrayPropOrDefaultFunctionCoerce<R>(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => R
+): boolean[] | R {
+  return withDefault(
+    () => GetBooleanArrayPropOrThrowCoerce(props, prop),
+    defaultFunction
+  );
+}
