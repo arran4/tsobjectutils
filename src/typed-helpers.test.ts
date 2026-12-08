@@ -33,11 +33,7 @@ test('typed additions preserve honest results and selected keys', () => {
     GetTypedStringPropOrDefaultFunction<Model>(props, 'name', () => 'x')
   ).toBe('x');
   expect(
-    GetTypedNumberArrayPropOrDefaultFunction<Model>(
-      props,
-      'numbers',
-      () => [1]
-    )
+    GetTypedNumberArrayPropOrDefaultFunction<Model>(props, 'numbers', () => [1])
   ).toEqual([1]);
   expect(GetTypedMapPropOrThrow<Model>(props, 'map').get('x')).toBe(1);
   expect(

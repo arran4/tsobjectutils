@@ -32,7 +32,9 @@ test('coercing arrays validates every item', () => {
     GetBooleanArrayPropOrThrowCoerce({ a: [true, 0, '1', 'false'] }, 'a')
   ).toEqual([true, false, true, false]);
   expect(GetBooleanArrayPropOrDefaultCoerce({ a: [2] }, 'a', null)).toBeNull();
-  expect(() => GetBooleanArrayPropOrThrowCoerce({ a: Array(1) }, 'a')).toThrow();
+  expect(() =>
+    GetBooleanArrayPropOrThrowCoerce({ a: Array(1) }, 'a')
+  ).toThrow();
 });
 
 test('raw extraction preserves present values and fallback laziness', () => {

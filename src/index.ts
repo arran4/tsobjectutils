@@ -1428,7 +1428,10 @@ export function GetTypedMapPropOrDefaultFunction<T>(
   prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>,
   defaultFunction: () => Map<unknown, unknown> | null
 ): Map<unknown, unknown> | null {
-  return withDefault(() => GetTypedMapPropOrThrow<T>(props, prop), defaultFunction);
+  return withDefault(
+    () => GetTypedMapPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
 }
 
 export function GetTypedObjectPropOrThrow<T>(
@@ -1446,7 +1449,11 @@ export function GetTypedObjectPropOrDefault<T>(
   prop: keyof TypeInType<T, object>,
   defaultValue: object | null
 ): object | null {
-  return GetTypedObjectPropOrDefaultFunction<T>(props, prop, () => defaultValue);
+  return GetTypedObjectPropOrDefaultFunction<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
 }
 
 export function GetTypedObjectPropOrDefaultFunction<T>(
@@ -1454,7 +1461,10 @@ export function GetTypedObjectPropOrDefaultFunction<T>(
   prop: keyof TypeInType<T, object>,
   defaultFunction: () => object | null
 ): object | null {
-  return withDefault(() => GetTypedObjectPropOrThrow<T>(props, prop), defaultFunction);
+  return withDefault(
+    () => GetTypedObjectPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
 }
 
 export function GetTypedObjectPropOrThrowAllowNull<T>(
@@ -1472,7 +1482,11 @@ export function GetTypedObjectPropOrDefaultAllowNull<T>(
   prop: keyof TypeInType<T, object | null>,
   defaultValue: object | null
 ): object | null {
-  return GetTypedObjectPropOrDefaultFunctionAllowNull<T>(props, prop, () => defaultValue);
+  return GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
 }
 
 export function GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
@@ -1480,7 +1494,10 @@ export function GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
   prop: keyof TypeInType<T, object | null>,
   defaultFunction: () => object | null
 ): object | null {
-  return withDefault(() => GetTypedObjectPropOrThrowAllowNull<T>(props, prop), defaultFunction);
+  return withDefault(
+    () => GetTypedObjectPropOrThrowAllowNull<T>(props, prop),
+    defaultFunction
+  );
 }
 
 export function GetTypedObjectArrayPropOrThrow<T>(
@@ -1498,7 +1515,11 @@ export function GetTypedObjectArrayPropOrDefault<T>(
   prop: keyof TypeInType<T, readonly object[]>,
   defaultValue: unknown[] | null
 ): unknown[] | null {
-  return GetTypedObjectArrayPropOrDefaultFunction<T>(props, prop, () => defaultValue);
+  return GetTypedObjectArrayPropOrDefaultFunction<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
 }
 
 export function GetTypedObjectArrayPropOrDefaultFunction<T>(
@@ -1506,7 +1527,10 @@ export function GetTypedObjectArrayPropOrDefaultFunction<T>(
   prop: keyof TypeInType<T, readonly object[]>,
   defaultFunction: () => unknown[] | null
 ): unknown[] | null {
-  return withDefault(() => GetTypedObjectArrayPropOrThrow<T>(props, prop), defaultFunction);
+  return withDefault(
+    () => GetTypedObjectArrayPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
 }
 
 export function GetTypedObjectFunctionPropOrThrow<T, Y>(
