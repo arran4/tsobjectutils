@@ -156,7 +156,13 @@ jobs:
       - run: npm ci
       - name: Check formatting
         if: ${{ hashFiles('.prettierignore') != '' }}
-        run: npx prettier . --check
+        run: |
+          npx prettier . --write
+          git diff -- src scripts
+          npm run docs:update
+          npx prettier README.md --write
+          git diff -- README.md | head -120
+          exit 1
       - run: npm run lint --if-present
       - run: npm test --if-present
 
