@@ -12,6 +12,7 @@ import {
   GetTypedStringPropOrThrow,
   type DeepPropsFor,
   type PropsFor,
+  type TypeInType,
 } from './index.js';
 
 test('scalar fallbacks narrow without claiming the fallback literal', () => {
@@ -32,6 +33,8 @@ test('scalar fallbacks narrow without claiming the fallback literal', () => {
     'a'
   );
   expect(legacy).toBe('value');
+  const explicit = GetStringPropOrDefault<string | null>({}, 'a', null);
+  expect(explicit).toBeNull();
 
   const checkInvalid = () => {
     // @ts-expect-error A nullable fallback can return a string.
@@ -59,6 +62,11 @@ test('typed optional, nullable and readonly input properties', () => {
     values: ['1', 2] as const,
     count: '3',
   };
+  const mutable: PropsFor<{ values: number[] }> = { values: [1, '2'] };
+  mutable.values?.push('3');
+  expect(mutable.values).toEqual([1, '2', '3']);
+  const nullKey: keyof TypeInType<Model, null> = 'absent';
+  expect(nullKey).toBe('absent');
   expect(GetTypedStringPropOrThrow<Model>(props, 'name')).toBe('Alice');
   expect(GetTypedStringPropOrDefault<Model>(props, 'email', null)).toBeNull();
   expect(GetTypedNumberArrayPropOrThrow<Model>(props, 'values')).toEqual([

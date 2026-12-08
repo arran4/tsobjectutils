@@ -48,11 +48,13 @@ export type PropsFromType<Type> = Type extends string
                         : Type;
 
 export type PropsFor<T> = Partial<{ [K in keyof T]: PropsFromType<T[K]> }>;
-type MatchingKey<T, K extends keyof T, RT> = NonNullable<T[K]> extends never
-  ? never
-  : NonNullable<T[K]> extends RT
-    ? K
-    : never;
+type MatchingKey<T, K extends keyof T, RT> = T[K] extends RT
+  ? K
+  : NonNullable<T[K]> extends never
+    ? never
+    : NonNullable<T[K]> extends RT
+      ? K
+      : never;
 
 export type RestrictInterfaceToType<T, RT> = {
   [K in keyof T as MatchingKey<T, K, RT>]: T[K];
@@ -1149,10 +1151,7 @@ export function GetUnknownPropOrDefaultFunction(
   prop: string,
   defaultFunction: () => unknown
 ): unknown {
-  return withDefault(
-    () => GetUnknownPropOrThrow(props, prop),
-    defaultFunction
-  );
+  return withDefault(() => GetUnknownPropOrThrow(props, prop), defaultFunction);
 }
 
 function coerceBoolean(value: unknown): boolean {
