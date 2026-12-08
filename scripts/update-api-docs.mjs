@@ -38,7 +38,7 @@ const generated =
   readme.slice(0, offset) +
   marker +
   '\n\nGenerated from TypeScript source; run `npm run docs:update` to refresh.\n\n' +
-  '<!-- prettier-ignore -->\n\n' +
+  '<!-- prettier-ignore -->\n' +
   '```typescript\n' +
   declarations.join('\n\n') +
   '\n```\n';

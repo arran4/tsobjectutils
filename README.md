@@ -120,14 +120,14 @@ getters and custom constructors. Lazy defaults run only on failure, and
 exceptions raised by the default itself propagate. The library does not
 automatically distinguish a programming error from invalid input.
 
-| Input family | Current behaviour |
-| --- | --- |
-| String | Strings and numbers; legacy string arrays call each item's toString. |
-| Number | Numbers and numeric strings; JavaScript coercion can produce NaN, infinity or zero. |
-| BigInt | BigInts, numbers and strings accepted by BigInt; number precision may already be lost. |
-| Boolean | Strict helpers accept booleans; explicit Coerce helpers also accept 0, 1, and trimmed case-insensitive true/false/0/1 strings. |
-| Date | Date instances, date strings and numeric Unix timestamps in **seconds**; invalid dates can still be returned. |
-| Objects and maps | Shape extraction, not full schema validation; use a constructor or validator for application-specific constraints. |
+| Input family     | Current behaviour                                                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| String           | Strings and numbers; legacy string arrays call each item's toString.                                                           |
+| Number           | Numbers and numeric strings; JavaScript coercion can produce NaN, infinity or zero.                                            |
+| BigInt           | BigInts, numbers and strings accepted by BigInt; number precision may already be lost.                                         |
+| Boolean          | Strict helpers accept booleans; explicit Coerce helpers also accept 0, 1, and trimmed case-insensitive true/false/0/1 strings. |
+| Date             | Date instances, date strings and numeric Unix timestamps in **seconds**; invalid dates can still be returned.                  |
+| Objects and maps | Shape extraction, not full schema validation; use a constructor or validator for application-specific constraints.             |
 
 Legacy date-array fallback functions differ: some element conversion errors
 are rethrown instead of using the default. Existing lookup accepts inherited
@@ -181,7 +181,6 @@ const raw: DeepPropsFor<Model> = {
 Generated from TypeScript source; run `npm run docs:update` to refresh.
 
 <!-- prettier-ignore -->
-
 ```typescript
 type NarrowedFallback<T, R> = null extends R ? T | null : T;
 
@@ -233,6 +232,7 @@ type MatchingKey<T, K extends keyof T, RT> = T[K] extends RT
 
 export type RestrictInterfaceToType<T, RT> = {
   [K in keyof T as MatchingKey<T, K, RT>]: T[K];
+};
 
 export type TypeInType<T, RT> = RestrictInterfaceToType<T, RT>;
 
