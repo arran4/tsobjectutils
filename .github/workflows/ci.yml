@@ -449,25 +449,25 @@ jobs:
           if [[ "${CURRENT_VERSION}" != *-* ]]; then
             echo "prepare_next=true" >> "$GITHUB_OUTPUT"
             echo "current_version=${CURRENT_VERSION}" >> "$GITHUB_OUTPUT"
-            node <<'NODE'
-            const fs = require('fs');
-            const current = process.env.CURRENT_VERSION;
-            function nextPatch(version) {
-              const [major, minor, patchPart] = version.split('.');
-              const numericPatch = parseInt(patchPart.split('-')[0], 10);
-              return `${major}.${minor}.${numericPatch + 1}`;
-            }
-            const nextDev = `${nextPatch(current)}-next`;
-            fs.writeFileSync('/tmp/next-dev-version', nextDev);
-            NODE
-            echo "next_dev_version=$(cat /tmp/next-dev-version)" >> "$GITHUB_OUTPUT"
+            IFS=. read -r major minor patch <<< "$CURRENT_VERSION"
+            echo "next_dev_version=$major.$minor.$((patch + 1))-next" >> "$GITHUB_OUTPUT"
           else
             echo "prepare_next=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Checkout release branch for next iteration
+        if: ${{ steps.devprep.outputs.prepare_next == 'true' }}
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
       - name: Prepare next -next development version
         if: ${{ steps.devprep.outputs.prepare_next == 'true' }}
+        env:
+          RELEASE_VERSION: ${{ steps.devprep.outputs.current_version }}
         run: |
+          test "$(node -p \"require('./package.json').version\")" = "$RELEASE_VERSION"
           NEXT_DEV_VERSION=${{ steps.devprep.outputs.next_dev_version }}
           export NEXT_DEV_VERSION
           node <<'NODE'
@@ -502,6 +502,7 @@ jobs:
 
             * Released version \`${{ steps.devprep.outputs.current_version }}\`
             * Bumps the package version to \`${{ steps.devprep.outputs.next_dev_version }}\` to continue \`-next\` development.
+          base: ${{ github.event.repository.default_branch }}
           branch: "chore/prepare-${{ steps.devprep.outputs.next_dev_version }}"
           delete-branch: true
           add-paths: |
