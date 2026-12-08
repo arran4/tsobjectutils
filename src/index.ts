@@ -1,10 +1,18 @@
+// A fallback cannot narrow a successfully converted value to its own literal type.
+type NarrowedFallback<T, R> = null extends R ? T | null : T;
+
 export function GetStringPropOrDefaultFunction<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultFunction: () => R
-): R {
+): NarrowedFallback<string, R>;
+export function GetStringPropOrDefaultFunction(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => string | null
+): string | null {
   try {
-    return GetStringPropOrThrow<R>(props, prop);
+    return GetStringPropOrThrow(props, prop);
   } catch {}
   return defaultFunction();
 }
@@ -17,18 +25,18 @@ export type PropsFromType<Type> = Type extends string
       ? Date | number | string
       : Type extends RegExp
         ? RegExp | string
-        : Type extends string[]
-          ? Array<string | number>
-          : Type extends number[]
-            ? Array<number | string>
-            : Type extends boolean[]
-              ? Array<boolean | string | number>
-              : Type extends bigint[]
-                ? Array<bigint | string | number>
-                : Type extends Date[]
-                  ? Array<Date | number | string>
-                  : Type extends RegExp[]
-                    ? Array<RegExp | string>
+        : Type extends readonly string[]
+          ? ReadonlyArray<string | number>
+          : Type extends readonly number[]
+            ? ReadonlyArray<number | string>
+            : Type extends readonly boolean[]
+              ? ReadonlyArray<boolean | string | number>
+              : Type extends readonly bigint[]
+                ? ReadonlyArray<bigint | string | number>
+                : Type extends readonly Date[]
+                  ? ReadonlyArray<Date | number | string>
+                  : Type extends readonly RegExp[]
+                    ? ReadonlyArray<RegExp | string>
                     : Type extends boolean
                       ? boolean | string | number
                       : Type extends bigint
@@ -36,28 +44,54 @@ export type PropsFromType<Type> = Type extends string
                         : Type;
 
 export type PropsFor<T> = Partial<{ [K in keyof T]: PropsFromType<T[K]> }>;
-export type RestrictInterfaceToType<T, RT> = {
-  [KN in keyof T as T[KN] extends RT ? KN : never]: T[KN] extends RT
-    ? T[KN]
+type MatchingKey<T, K extends keyof T, RT> = [NonNullable<T[K]>] extends [
+  never,
+]
+  ? never
+  : NonNullable<T[K]> extends RT
+    ? K
     : never;
+
+export type RestrictInterfaceToType<T, RT> = {
+  [K in keyof T as MatchingKey<T, K, RT>]: T[K];
 };
-export type TypeInType<T, RT> = {
-  [KN in keyof T as T[KN] extends RT ? KN : never]: T[KN];
-};
+export type TypeInType<T, RT> = RestrictInterfaceToType<T, RT>;
+
+// Opt-in recursive input shape; special objects and callable values stay atomic.
+type DeepInput<T> = T extends Date | RegExp
+  ? PropsFromType<T>
+  : T extends (...args: never[]) => unknown
+    ? T
+    : T extends ReadonlyMap<infer K, infer V>
+      ? ReadonlyMap<K, V>
+      : T extends ReadonlySet<infer V>
+        ? ReadonlySet<V>
+        : T extends readonly (infer Item)[]
+          ? ReadonlyArray<DeepInput<Item>>
+          : T extends object
+            ? DeepPropsFor<T>
+            : PropsFromType<T>;
+
+export type DeepPropsFor<T> = Partial<{ [K in keyof T]: DeepInput<T[K]> }>;
 
 export function GetBigIntPropOrThrow<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   message?: string
-): R {
+): bigint | NonNullable<R>;
+export function GetBigIntPropOrThrow(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  message?: string
+): bigint {
   if (props) {
     if (prop in props) {
       const v = props[prop];
       if (typeof v === 'bigint') {
-        return v as R;
+        return v;
       }
       if (typeof v === 'number' || typeof v === 'string') {
-        return BigInt(v) as R;
+        return BigInt(v);
       }
     }
   }
@@ -68,7 +102,12 @@ export function GetBigIntPropOrDefault<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultValue: R
-): R {
+): NarrowedFallback<bigint, R>;
+export function GetBigIntPropOrDefault(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: bigint | null
+): bigint | null {
   try {
     return GetBigIntPropOrThrow(props, prop);
   } catch {}
@@ -79,7 +118,12 @@ export function GetBigIntPropOrDefaultFunction<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultFunction: () => R
-): R {
+): NarrowedFallback<bigint, R>;
+export function GetBigIntPropOrDefaultFunction(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => bigint | null
+): bigint | null {
   try {
     return GetBigIntPropOrThrow(props, prop);
   } catch {}
@@ -90,23 +134,33 @@ export function GetStringPropOrDefault<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultValue: R
-): R {
-  return GetStringPropOrDefaultFunction<R>(props, prop, () => defaultValue);
+): NarrowedFallback<string, R>;
+export function GetStringPropOrDefault(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: string | null
+): string | null {
+  return GetStringPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
 export function GetStringPropOrThrow<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   message?: string
-): R {
+): string | NonNullable<R>;
+export function GetStringPropOrThrow(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  message?: string
+): string {
   if (props) {
     if (prop in props) {
       const v = props[prop];
       if (typeof v === 'string') {
-        return v as R;
+        return v;
       }
       if (typeof v === 'number') {
-        return v.toString() as R;
+        return v.toString();
       }
     }
   }
@@ -117,9 +171,14 @@ export function GetNumberPropOrDefaultFunction<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultFunction: () => R
-): R {
+): NarrowedFallback<number, R>;
+export function GetNumberPropOrDefaultFunction(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => number | null
+): number | null {
   try {
-    return GetNumberPropOrThrow<R>(props, prop);
+    return GetNumberPropOrThrow(props, prop);
   } catch {}
   return defaultFunction();
 }
@@ -128,23 +187,33 @@ export function GetNumberPropOrDefault<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultValue: R
-): R {
-  return GetNumberPropOrDefaultFunction<R>(props, prop, () => defaultValue);
+): NarrowedFallback<number, R>;
+export function GetNumberPropOrDefault(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: number | null
+): number | null {
+  return GetNumberPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
 export function GetNumberPropOrThrow<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   message?: string
-): R {
+): number | NonNullable<R>;
+export function GetNumberPropOrThrow(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  message?: string
+): number {
   if (props) {
     if (prop in props) {
       const v = props[prop];
       if (typeof v === 'number') {
-        return v as R;
+        return v;
       }
       if (typeof v === 'string') {
-        return +v as R;
+        return +v;
       }
     }
   }
@@ -599,9 +668,14 @@ export function GetRegExpPropOrDefaultFunction<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultFunction: () => R
-): R {
+): NarrowedFallback<RegExp, R>;
+export function GetRegExpPropOrDefaultFunction(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultFunction: () => RegExp | null
+): RegExp | null {
   try {
-    return GetRegExpPropOrThrow<R>(props, prop);
+    return GetRegExpPropOrThrow(props, prop);
   } catch {}
   return defaultFunction();
 }
@@ -610,27 +684,37 @@ export function GetRegExpPropOrDefault<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   defaultValue: R
-): R {
-  return GetRegExpPropOrDefaultFunction<R>(props, prop, () => defaultValue);
+): NarrowedFallback<RegExp, R>;
+export function GetRegExpPropOrDefault(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  defaultValue: RegExp | null
+): RegExp | null {
+  return GetRegExpPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
 export function GetRegExpPropOrThrow<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
   message?: string
-): R {
+): RegExp | NonNullable<R>;
+export function GetRegExpPropOrThrow(
+  props: Record<string, unknown> | undefined | null,
+  prop: string,
+  message?: string
+): RegExp {
   if (props) {
     if (prop in props) {
       const v = props[prop];
       if (v instanceof RegExp) {
-        return v as R;
+        return v;
       }
       if (typeof v === 'string') {
-        return new RegExp(v) as R;
+        return new RegExp(v);
       }
     }
   }
-  throw new Error(message ?? `${prop} not found as RegExp in ${typeof props}`);
+  throw new Error(message ?? `${prop} not foundegExp in ${typeof props}`);
 }
 
 export function GetRegExpArrayPropOrDefaultFunction<R>(
@@ -729,7 +813,7 @@ export function GetTypedNumberPropOrDefault<T>(
 
 export function GetTypedNumberArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, number[]>
+  prop: keyof TypeInType<T, readonly number[]>
 ): number[] {
   return GetNumberArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -739,7 +823,7 @@ export function GetTypedNumberArrayPropOrThrow<T>(
 
 export function GetTypedNumberArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, number[]>,
+  prop: keyof TypeInType<T, readonly number[]>,
   defaultValue: number[] | null
 ): number[] | null {
   return GetNumberArrayPropOrDefault<number[] | null>(
@@ -773,7 +857,7 @@ export function GetTypedDatePropOrDefault<T>(
 
 export function GetTypedStringArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, string[]>
+  prop: keyof TypeInType<T, readonly string[]>
 ): string[] {
   return GetStringArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -783,7 +867,7 @@ export function GetTypedStringArrayPropOrThrow<T>(
 
 export function GetTypedStringArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, string[]>,
+  prop: keyof TypeInType<T, readonly string[]>,
   defaultValue: string[] | null
 ): string[] | null {
   return GetStringArrayPropOrDefault<string[] | null>(
@@ -795,7 +879,7 @@ export function GetTypedStringArrayPropOrDefault<T>(
 
 export function GetTypedDateArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, Date[]>
+  prop: keyof TypeInType<T, readonly Date[]>
 ): Date[] {
   return GetDateArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -805,7 +889,7 @@ export function GetTypedDateArrayPropOrThrow<T>(
 
 export function GetTypedDateArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, Date[]>,
+  prop: keyof TypeInType<T, readonly Date[]>,
   defaultValue: Date[] | null
 ): Date[] | null {
   return GetDateArrayPropOrDefault<Date[] | null>(
@@ -841,7 +925,7 @@ export function GetTypedBooleanPropOrDefault<T>(
 
 export function GetTypedBooleanArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, boolean[]>
+  prop: keyof TypeInType<T, readonly boolean[]>
 ): boolean[] {
   return GetBooleanArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -851,7 +935,7 @@ export function GetTypedBooleanArrayPropOrThrow<T>(
 
 export function GetTypedBooleanArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, boolean[]>,
+  prop: keyof TypeInType<T, readonly boolean[]>,
   defaultValue: boolean[] | null
 ): boolean[] | null {
   return GetBooleanArrayPropOrDefault<boolean[] | null>(
@@ -863,7 +947,7 @@ export function GetTypedBooleanArrayPropOrDefault<T>(
 
 export function GetTypedBigIntArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, bigint[]>
+  prop: keyof TypeInType<T, readonly bigint[]>
 ): bigint[] {
   return GetBigIntArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -873,7 +957,7 @@ export function GetTypedBigIntArrayPropOrThrow<T>(
 
 export function GetTypedBigIntArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, bigint[]>,
+  prop: keyof TypeInType<T, readonly bigint[]>,
   defaultValue: bigint[] | null
 ): bigint[] | null {
   return GetBigIntArrayPropOrDefault<bigint[] | null>(
@@ -909,7 +993,7 @@ export function GetTypedRegExpPropOrDefault<T>(
 
 export function GetTypedRegExpArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, RegExp[]>
+  prop: keyof TypeInType<T, readonly RegExp[]>
 ): RegExp[] {
   return GetRegExpArrayPropOrThrow(
     props as Record<string, unknown> | undefined | null,
@@ -919,7 +1003,7 @@ export function GetTypedRegExpArrayPropOrThrow<T>(
 
 export function GetTypedRegExpArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
-  prop: keyof TypeInType<T, RegExp[]>,
+  prop: keyof TypeInType<T, readonly RegExp[]>,
   defaultValue: RegExp[] | null
 ): RegExp[] | null {
   return GetRegExpArrayPropOrDefault<RegExp[] | null>(
