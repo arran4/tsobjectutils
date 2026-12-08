@@ -7,9 +7,11 @@
   "type": "module",
   "scripts": {
     "test": "node -e \"require('node:fs').rmSync('.test-dist', { recursive: true, force: true })\" && tsc -p tsconfig.test.json && node --test \".test-dist/**/*.test.js\"",
-    "build": "tsc && node scripts/check-package.mjs",
+    "build": "tsc && node scripts/check-package.mjs && npm run docs:check",
     "prepublish": "tsc",
-    "lint": "eslint 'src/**/*.{ts,tsx}'"
+    "lint": "eslint 'src/**/*.{ts,tsx}'",
+    "docs:update": "node scripts/update-api-docs.mjs",
+    "docs:check": "node scripts/update-api-docs.mjs --check"
   },
   "repository": {
     "type": "git",
