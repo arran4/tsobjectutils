@@ -41,14 +41,14 @@ import {
 
 class Settings {
   constructor(
-    props: object = {},
+    props: Partial<Record<keyof Settings, unknown>> = {},
     public retries = GetNumberPropOrDefault(props, 'retries', 3)
   ) {}
 }
 
 class User {
   constructor(
-    props: object,
+    props: Partial<Record<keyof User, unknown>>,
     public name = GetStringPropOrThrow(props, 'name'),
     public settings = GetObjectFunctionPropOrDefault(
       props,
