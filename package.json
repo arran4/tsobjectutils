@@ -11,7 +11,8 @@
     "prepublish": "tsc",
     "lint": "eslint 'src/**/*.{ts,tsx}'",
     "docs:update": "node scripts/update-api-docs.mjs",
-    "docs:check": "node scripts/update-api-docs.mjs --check"
+    "docs:check": "node scripts/update-api-docs.mjs --check",
+    "docs:site": "npm exec --yes --package=typedoc@0.28.20 --package=typescript@5.9.3 -- typedoc && node scripts/check-docs-site.mjs"
   },
   "repository": {
     "type": "git",

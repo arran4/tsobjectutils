@@ -1,2 +1,3 @@
 .github/workflows
 /.test-dist/
+/.site/

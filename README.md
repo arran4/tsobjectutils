@@ -17,6 +17,12 @@ By using the helper functions provided by this library, you gain the following b
 - **Code clarity:** The helper functions make your code more readable and easier to understand.
 - **Reduced boilerplate:** The helper functions reduce the amount of boilerplate code you need to write.
 
+## Documentation
+
+[Online documentation and API reference](https://arran4.github.io/tsobjectutils/)
+includes a getting-started guide, conversion examples and searchable function
+reference. To build the site locally, run `npm ci` and `npm run docs:site`.
+
 ## Installation
 
 ```bash
