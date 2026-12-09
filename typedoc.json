@@ -1,8 +1,6 @@
 {
   "name": "TSObjectUtils",
-  "entryPoints": [
-    "src/index.ts"
-  ],
+  "entryPoints": ["src/index.ts"],
   "tsconfig": "tsconfig.json",
   "readme": "docs/index.md",
   "projectDocuments": [
