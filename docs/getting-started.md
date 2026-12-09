@@ -6,6 +6,8 @@ title: Getting started
 
 ## Install
 
+Find versions and package metadata on [npm](https://www.npmjs.com/package/@arran4/tsobjectutils).
+
 ```bash
 npm install @arran4/tsobjectutils
 ```
