@@ -1234,3 +1234,333 @@ export function GetBooleanArrayPropOrDefaultFunctionCoerce<R>(
     defaultFunction
   );
 }
+
+// Typed-key adapters retain the runtime conversion contract of their delegates.
+
+export function GetTypedStringPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, string>,
+  defaultFunction: () => string | null
+): string | null {
+  return GetStringPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedNumberPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, number>,
+  defaultFunction: () => number | null
+): number | null {
+  return GetNumberPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedBigIntPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, bigint>,
+  defaultFunction: () => bigint | null
+): bigint | null {
+  return GetBigIntPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedDatePropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, Date>,
+  defaultFunction: () => Date | null
+): Date | null {
+  return GetDatePropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedBooleanPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, boolean>,
+  defaultFunction: () => boolean
+): boolean {
+  return GetBooleanPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedRegExpPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, RegExp>,
+  defaultFunction: () => RegExp | null
+): RegExp | null {
+  return GetRegExpPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedStringArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly string[]>,
+  defaultFunction: () => string[] | null
+): string[] | null {
+  return GetStringArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedNumberArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly number[]>,
+  defaultFunction: () => number[] | null
+): number[] | null {
+  return GetNumberArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedBigIntArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly bigint[]>,
+  defaultFunction: () => bigint[] | null
+): bigint[] | null {
+  return GetBigIntArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedDateArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly Date[]>,
+  defaultFunction: () => Date[] | null
+): Date[] | null {
+  return GetDateArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedBooleanArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly boolean[]>,
+  defaultFunction: () => boolean[] | null
+): boolean[] | null {
+  return GetBooleanArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedRegExpArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly RegExp[]>,
+  defaultFunction: () => RegExp[] | null
+): RegExp[] | null {
+  return GetRegExpArrayPropOrDefaultFunction(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultFunction
+  );
+}
+
+export function GetTypedBigIntPropOrThrow<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, bigint>,
+  message?: string
+): bigint {
+  return GetBigIntPropOrThrow(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    message
+  );
+}
+
+export function GetTypedBigIntPropOrDefault<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, bigint>,
+  defaultValue: bigint | null
+): bigint | null {
+  return GetBigIntPropOrDefault(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    defaultValue
+  );
+}
+
+export function GetTypedMapPropOrThrow<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>
+): Map<unknown, unknown> {
+  return GetMapPropOrThrow<unknown, unknown>(
+    props as Record<string, unknown> | undefined | null,
+    prop as string
+  );
+}
+
+export function GetTypedMapPropOrDefault<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>,
+  defaultValue: Map<unknown, unknown> | null
+): Map<unknown, unknown> | null {
+  return GetTypedMapPropOrDefaultFunction<T>(props, prop, () => defaultValue);
+}
+
+export function GetTypedMapPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>,
+  defaultFunction: () => Map<unknown, unknown> | null
+): Map<unknown, unknown> | null {
+  return withDefault(
+    () => GetTypedMapPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
+}
+
+export function GetTypedObjectPropOrThrow<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object>
+): object {
+  return GetObjectPropOrThrow<object>(
+    props as Record<string, unknown> | undefined | null,
+    prop as string
+  );
+}
+
+export function GetTypedObjectPropOrDefault<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object>,
+  defaultValue: object | null
+): object | null {
+  return GetTypedObjectPropOrDefaultFunction<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
+}
+
+export function GetTypedObjectPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object>,
+  defaultFunction: () => object | null
+): object | null {
+  return withDefault(
+    () => GetTypedObjectPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
+}
+
+export function GetTypedObjectPropOrThrowAllowNull<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object | null>
+): object | null {
+  return GetObjectPropOrThrowAllowNull<object | null>(
+    props as Record<string, unknown> | undefined | null,
+    prop as string
+  );
+}
+
+export function GetTypedObjectPropOrDefaultAllowNull<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object | null>,
+  defaultValue: object | null
+): object | null {
+  return GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
+}
+
+export function GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object | null>,
+  defaultFunction: () => object | null
+): object | null {
+  return withDefault(
+    () => GetTypedObjectPropOrThrowAllowNull<T>(props, prop),
+    defaultFunction
+  );
+}
+
+export function GetTypedObjectArrayPropOrThrow<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly object[]>
+): unknown[] {
+  return GetObjectArrayPropOrThrow<unknown, unknown[]>(
+    props as Record<string, unknown> | undefined | null,
+    prop as string
+  );
+}
+
+export function GetTypedObjectArrayPropOrDefault<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly object[]>,
+  defaultValue: unknown[] | null
+): unknown[] | null {
+  return GetTypedObjectArrayPropOrDefaultFunction<T>(
+    props,
+    prop,
+    () => defaultValue
+  );
+}
+
+export function GetTypedObjectArrayPropOrDefaultFunction<T>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly object[]>,
+  defaultFunction: () => unknown[] | null
+): unknown[] | null {
+  return withDefault(
+    () => GetTypedObjectArrayPropOrThrow<T>(props, prop),
+    defaultFunction
+  );
+}
+
+export function GetTypedObjectFunctionPropOrThrow<T, Y>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object>,
+  constructorFunc: ConstructorFunc<Y>
+): Y {
+  return GetObjectFunctionPropOrThrow(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    constructorFunc
+  );
+}
+
+export function GetTypedObjectFunctionPropOrThrowAllowNull<T, Y>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, object | null>,
+  constructorFunc: ConstructorFuncAllowNull<Y>
+): Y {
+  return GetObjectFunctionPropOrThrowAllowNull(
+    props as Record<string, unknown> | undefined | null,
+    prop as string,
+    constructorFunc
+  );
+}
+
+export function GetTypedObjectArrayFunctionPropOrThrow<T, Y>(
+  props: PropsFor<T> | undefined | null,
+  prop: keyof TypeInType<T, readonly object[]>,
+  constructorFunc: (value: unknown) => Y
+): Y[] {
+  return GetTypedObjectArrayPropOrThrow<T>(props, prop).map(constructorFunc);
+}
