@@ -8,8 +8,7 @@ on:
     branches: [main, master]
     tags: ['v*'] # Explicit v* only to avoid test-* pushes triggering release
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main, master]
+    types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
     inputs:
       mode:
