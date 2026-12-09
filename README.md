@@ -1,5 +1,7 @@
 # tsobjectutils
 
+[Documentation](https://arran4.github.io/tsobjectutils/) · [npm package](https://www.npmjs.com/package/@arran4/tsobjectutils)
+
 **tsobjectutils** provides helper functions to read values from untyped JavaScript objects and marshal them into TypeScript classes. These utilities help avoid runtime errors when parsing JSON or other data sources by validating and converting properties on the fly.
 
 ## Why it exists
@@ -17,7 +19,15 @@ By using the helper functions provided by this library, you gain the following b
 - **Code clarity:** The helper functions make your code more readable and easier to understand.
 - **Reduced boilerplate:** The helper functions reduce the amount of boilerplate code you need to write.
 
+## Documentation
+
+[Online documentation and API reference](https://arran4.github.io/tsobjectutils/)
+includes a getting-started guide, conversion examples and searchable function
+reference. To build the site locally, run `npm ci` and `npm run docs:site`.
+
 ## Installation
+
+Available on npm as [@arran4/tsobjectutils](https://www.npmjs.com/package/@arran4/tsobjectutils).
 
 ```bash
 npm install @arran4/tsobjectutils

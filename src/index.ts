@@ -1,6 +1,17 @@
 // A fallback cannot narrow a successfully converted value to its own literal type.
 type NarrowedFallback<T, R> = null extends R ? T | null : T;
 
+/**
+ * Read a property as a string.
+ * Accepts strings and numbers.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringPropOrDefaultFunction({ value: 'Alice' }, 'value', () => 'Anonymous');
+ * ```
+ * @category String
+ */
 export function GetStringPropOrDefaultFunction<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -21,6 +32,7 @@ type ArrayInput<T extends readonly unknown[], Item> = T extends unknown[]
   ? Item[]
   : readonly Item[];
 
+/** Describe values accepted as inputs to a converted property type. */
 export type PropsFromType<Type> = Type extends string
   ? string | number
   : Type extends number
@@ -47,6 +59,7 @@ export type PropsFromType<Type> = Type extends string
                         ? bigint | string | number
                         : Type;
 
+/** Describe optional, shallow convertible properties of a model. */
 export type PropsFor<T> = Partial<{ [K in keyof T]: PropsFromType<T[K]> }>;
 type MatchingKey<T, K extends keyof T, RT> = T[K] extends RT
   ? K
@@ -56,9 +69,11 @@ type MatchingKey<T, K extends keyof T, RT> = T[K] extends RT
       ? K
       : never;
 
+/** Select properties whose declared or non-null type matches a target type. */
 export type RestrictInterfaceToType<T, RT> = {
   [K in keyof T as MatchingKey<T, K, RT>]: T[K];
 };
+/** Alias for selecting compatible properties from a model. */
 export type TypeInType<T, RT> = RestrictInterfaceToType<T, RT>;
 
 // Opt-in recursive input shape; special objects and callable values stay atomic.
@@ -76,8 +91,20 @@ type DeepInput<T> = T extends Date | RegExp
             ? DeepPropsFor<T>
             : PropsFromType<T>;
 
+/** Describe optional, recursively convertible input shapes without converting values at runtime. */
 export type DeepPropsFor<T> = Partial<{ [K in keyof T]: DeepInput<T[K]> }>;
 
+/**
+ * Read a property as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntPropOrThrow({ value: '42' }, 'value');
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntPropOrThrow<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -102,6 +129,17 @@ export function GetBigIntPropOrThrow(
   throw new Error(message ?? `${prop} not found as BigInt in ${typeof props}`);
 }
 
+/**
+ * Read a property as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntPropOrDefault({ value: '42' }, 'value', 0n);
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntPropOrDefault<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -118,6 +156,17 @@ export function GetBigIntPropOrDefault(
   return defaultValue;
 }
 
+/**
+ * Read a property as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntPropOrDefaultFunction({ value: '42' }, 'value', () => 0n);
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntPropOrDefaultFunction<R extends bigint | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -134,6 +183,17 @@ export function GetBigIntPropOrDefaultFunction(
   return defaultFunction();
 }
 
+/**
+ * Read a property as a string.
+ * Accepts strings and numbers.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringPropOrDefault({ value: 'Alice' }, 'value', 'Anonymous');
+ * ```
+ * @category String
+ */
 export function GetStringPropOrDefault<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -147,6 +207,17 @@ export function GetStringPropOrDefault(
   return GetStringPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a string.
+ * Accepts strings and numbers.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringPropOrThrow({ value: 'Alice' }, 'value');
+ * ```
+ * @category String
+ */
 export function GetStringPropOrThrow<R extends string | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -171,6 +242,17 @@ export function GetStringPropOrThrow(
   throw new Error(message ?? `${prop} not found as string in ${typeof props}`);
 }
 
+/**
+ * Read a property as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberPropOrDefaultFunction({ value: '42' }, 'value', () => 0);
+ * ```
+ * @category Number
+ */
 export function GetNumberPropOrDefaultFunction<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -187,6 +269,17 @@ export function GetNumberPropOrDefaultFunction(
   return defaultFunction();
 }
 
+/**
+ * Read a property as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberPropOrDefault({ value: '42' }, 'value', 0);
+ * ```
+ * @category Number
+ */
 export function GetNumberPropOrDefault<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -200,6 +293,17 @@ export function GetNumberPropOrDefault(
   return GetNumberPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberPropOrThrow({ value: '42' }, 'value');
+ * ```
+ * @category Number
+ */
 export function GetNumberPropOrThrow<R extends number | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -224,6 +328,17 @@ export function GetNumberPropOrThrow(
   throw new Error(message ?? `${prop} not found as number in ${typeof props}`);
 }
 
+/**
+ * Read a property as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberArrayPropOrDefaultFunction({ value: ['42'] }, 'value', () => []);
+ * ```
+ * @category Number
+ */
 export function GetNumberArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -235,6 +350,17 @@ export function GetNumberArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberArrayPropOrDefault({ value: ['42'] }, 'value', []);
+ * ```
+ * @category Number
+ */
 export function GetNumberArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -243,6 +369,17 @@ export function GetNumberArrayPropOrDefault<R>(
   return GetNumberArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetNumberArrayPropOrThrow({ value: ['42'] }, 'value');
+ * ```
+ * @category Number
+ */
 export function GetNumberArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -269,6 +406,17 @@ export function GetNumberArrayPropOrThrow(
   );
 }
 
+/**
+ * Read a property as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetDatePropOrDefaultFunction({ value: 0 }, 'value', () => new Date(0));
+ * ```
+ * @category Date
+ */
 export function GetDatePropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -280,6 +428,17 @@ export function GetDatePropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetDatePropOrDefault({ value: 0 }, 'value', new Date(0));
+ * ```
+ * @category Date
+ */
 export function GetDatePropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -288,6 +447,17 @@ export function GetDatePropOrDefault<R>(
   return GetDatePropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetDatePropOrThrow({ value: 0 }, 'value');
+ * ```
+ * @category Date
+ */
 export function GetDatePropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -307,6 +477,17 @@ export function GetDatePropOrThrow(
   throw new Error(`${prop} not found as date in ${typeof props}`);
 }
 
+/**
+ * Read a property as String array.
+ * Accepts values converted using each item's toString method.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringArrayPropOrDefaultFunction({ value: ['Alice'] }, 'value', () => []);
+ * ```
+ * @category String
+ */
 export function GetStringArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -318,6 +499,17 @@ export function GetStringArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as String array.
+ * Accepts values converted using each item's toString method.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringArrayPropOrDefault({ value: ['Alice'] }, 'value', []);
+ * ```
+ * @category String
+ */
 export function GetStringArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -326,6 +518,17 @@ export function GetStringArrayPropOrDefault<R>(
   return GetStringArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as String array.
+ * Accepts values converted using each item's toString method.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetStringArrayPropOrThrow({ value: ['Alice'] }, 'value');
+ * ```
+ * @category String
+ */
 export function GetStringArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -344,6 +547,17 @@ export function GetStringArrayPropOrThrow(
   );
 }
 
+/**
+ * Read a property as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Uses a fallback for missing/non-array values; some element errors propagate.
+ *
+ * @example
+ * ```typescript
+ * GetDateArrayPropOrDefaultFunction({ value: [0] }, 'value', () => []);
+ * ```
+ * @category Date
+ */
 export function GetDateArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -359,6 +573,17 @@ export function GetDateArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Uses a fallback for missing/non-array values; some element errors propagate.
+ *
+ * @example
+ * ```typescript
+ * GetDateArrayPropOrDefault({ value: [0] }, 'value', []);
+ * ```
+ * @category Date
+ */
 export function GetDateArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -367,6 +592,17 @@ export function GetDateArrayPropOrDefault<R>(
   return GetDateArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetDateArrayPropOrThrow({ value: [0] }, 'value');
+ * ```
+ * @category Date
+ */
 export function GetDateArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -392,8 +628,16 @@ export function GetDateArrayPropOrThrow(
   throw new Error(`${prop} not found as date[] in ${typeof props}`);
 }
 
+/** Callback constructing a result from an object. */
 export type ConstructorFunc<Y> = (params: object) => Y;
 
+/**
+ * Read a property as an object.
+ * Accepts non-null objects.
+ * Throws on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectPropOrThrow<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -401,6 +645,13 @@ export function GetObjectPropOrThrow<Y>(
   return GetObjectFunctionPropOrThrow<Y>(props, prop, (e) => e as Y);
 }
 
+/**
+ * Read a property as an object.
+ * Accepts non-null objects.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectFunctionPropOrThrow<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -418,6 +669,13 @@ export function GetObjectFunctionPropOrThrow<Y>(
   throw new Error(message ?? `${prop} not found as object in ${typeof props}`);
 }
 
+/**
+ * Read a property as an object.
+ * Accepts non-null objects.
+ * Returns the supplied fallback on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectPropOrDefault<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -429,6 +687,13 @@ export function GetObjectPropOrDefault<Y>(
   return defaultValue;
 }
 
+/**
+ * Read a property as an object.
+ * Accepts non-null objects.
+ * Returns the supplied fallback on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectFunctionPropOrDefault<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -441,6 +706,13 @@ export function GetObjectFunctionPropOrDefault<Y>(
   return defaultValue;
 }
 
+/**
+ * Read a property as an object.
+ * Accepts non-null objects.
+ * Evaluates the fallback callback only on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectPropOrDefaultFunction<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -453,6 +725,13 @@ export function GetObjectPropOrDefaultFunction<Y>(
   return defaultValue();
 }
 
+/**
+ * Read a property as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Throws on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectArrayPropOrThrow<Y, X extends Y[] | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -460,6 +739,13 @@ export function GetObjectArrayPropOrThrow<Y, X extends Y[] | null>(
   return GetObjectArrayFunctionPropOrThrow<Y, X>(props, prop, (e) => e as Y);
 }
 
+/**
+ * Read a property as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectArrayFunctionPropOrThrow<Y, X extends Y[] | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -477,6 +763,13 @@ export function GetObjectArrayFunctionPropOrThrow<Y, X extends Y[] | null>(
   throw new Error(message ?? `${prop} not found as object in ${typeof props}`);
 }
 
+/**
+ * Read a property as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Returns the supplied fallback on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectArrayPropOrDefault<Y, X extends Y[] | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -488,6 +781,13 @@ export function GetObjectArrayPropOrDefault<Y, X extends Y[] | null>(
   return defaultValue;
 }
 
+/**
+ * Read a property as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Returns the supplied fallback on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectArrayFunctionPropOrDefault<Y, X extends Y[] | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -504,6 +804,13 @@ export function GetObjectArrayFunctionPropOrDefault<Y, X extends Y[] | null>(
   return defaultValue;
 }
 
+/**
+ * Read a property as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Evaluates the fallback callback only on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectArrayPropOrDefaultFunction<Y, X extends Y[] | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -520,6 +827,13 @@ export function GetObjectArrayPropOrDefaultFunction<Y, X extends Y[] | null>(
   return defaultValue();
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Boolean
+ */
 export function GetBooleanPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -536,6 +850,17 @@ export function GetBooleanPropOrThrow(
   throw new Error(`${prop} not found as boolean in ${typeof props}`);
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanPropOrDefaultFunction({ value: true }, 'value', () => false);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanPropOrDefaultFunction(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -547,6 +872,17 @@ export function GetBooleanPropOrDefaultFunction(
   return defaultValue();
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanPropOrDefault({ value: true }, 'value', false);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanPropOrDefault(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -555,6 +891,13 @@ export function GetBooleanPropOrDefault(
   return GetBooleanPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Evaluates the fallback callback only on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Boolean
+ */
 export function GetBooleanFunctionPropOrDefaultFunction(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -567,6 +910,13 @@ export function GetBooleanFunctionPropOrDefaultFunction(
   return defaultValue();
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Returns the supplied fallback on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Boolean
+ */
 export function GetBooleanFunctionPropOrDefault(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -581,6 +931,17 @@ export function GetBooleanFunctionPropOrDefault(
   );
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts boolean elements only.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrDefaultFunction({ value: [true] }, 'value', () => []);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -592,6 +953,17 @@ export function GetBooleanArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts boolean elements only.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrDefault({ value: [true] }, 'value', []);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -600,6 +972,17 @@ export function GetBooleanArrayPropOrDefault<R>(
   return GetBooleanArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts boolean elements only.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrThrow({ value: [true] }, 'value');
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -623,6 +1006,17 @@ export function GetBooleanArrayPropOrThrow(
   );
 }
 
+/**
+ * Read a property as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntArrayPropOrDefaultFunction({ value: ['42'] }, 'value', () => []);
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -634,6 +1028,17 @@ export function GetBigIntArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntArrayPropOrDefault({ value: ['42'] }, 'value', []);
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -642,6 +1047,17 @@ export function GetBigIntArrayPropOrDefault<R>(
   return GetBigIntArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBigIntArrayPropOrThrow({ value: ['42'] }, 'value');
+ * ```
+ * @category BigInt
+ */
 export function GetBigIntArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -668,6 +1084,17 @@ export function GetBigIntArrayPropOrThrow(
   );
 }
 
+/**
+ * Read a property as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpPropOrDefaultFunction({ value: '^a' }, 'value', () => /a/);
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpPropOrDefaultFunction<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -684,6 +1111,17 @@ export function GetRegExpPropOrDefaultFunction(
   return defaultFunction();
 }
 
+/**
+ * Read a property as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpPropOrDefault({ value: '^a' }, 'value', /a/);
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpPropOrDefault<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -697,6 +1135,17 @@ export function GetRegExpPropOrDefault(
   return GetRegExpPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpPropOrThrow({ value: '^a' }, 'value');
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpPropOrThrow<R extends RegExp | null>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -721,6 +1170,17 @@ export function GetRegExpPropOrThrow(
   throw new Error(message ?? `${prop} not foundegExp in ${typeof props}`);
 }
 
+/**
+ * Read a property as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpArrayPropOrDefaultFunction({ value: ['^a'] }, 'value', () => []);
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpArrayPropOrDefaultFunction<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -732,6 +1192,17 @@ export function GetRegExpArrayPropOrDefaultFunction<R>(
   return defaultFunction();
 }
 
+/**
+ * Read a property as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpArrayPropOrDefault({ value: ['^a'] }, 'value', []);
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpArrayPropOrDefault<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -740,6 +1211,17 @@ export function GetRegExpArrayPropOrDefault<R>(
   return GetRegExpArrayPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetRegExpArrayPropOrThrow({ value: ['^a'] }, 'value');
+ * ```
+ * @category RegExp
+ */
 export function GetRegExpArrayPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -767,6 +1249,12 @@ export function GetRegExpArrayPropOrThrow(
 }
 
 // Typed helpers using PropsFor/TypeInType to mirror the abandoned typed branch.
+/**
+ * Read a compatible typed key as a string.
+ * Accepts strings and numbers.
+ * Throws on extraction failure.
+ * @category String
+ */
 export function GetTypedStringPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, string>,
@@ -779,6 +1267,12 @@ export function GetTypedStringPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a string.
+ * Accepts strings and numbers.
+ * Returns the supplied fallback on extraction failure.
+ * @category String
+ */
 export function GetTypedStringPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, string>,
@@ -791,6 +1285,12 @@ export function GetTypedStringPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Throws on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, number>,
@@ -803,6 +1303,12 @@ export function GetTypedNumberPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Returns the supplied fallback on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, number>,
@@ -815,6 +1321,12 @@ export function GetTypedNumberPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Throws on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly number[]>
@@ -825,6 +1337,12 @@ export function GetTypedNumberArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Returns the supplied fallback on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly number[]>,
@@ -837,6 +1355,12 @@ export function GetTypedNumberArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Throws on extraction failure.
+ * @category Date
+ */
 export function GetTypedDatePropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, Date>
@@ -847,6 +1371,12 @@ export function GetTypedDatePropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Returns the supplied fallback on extraction failure.
+ * @category Date
+ */
 export function GetTypedDatePropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, Date>,
@@ -859,6 +1389,12 @@ export function GetTypedDatePropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as String array.
+ * Accepts values converted using each item's toString method.
+ * Throws on extraction failure.
+ * @category String
+ */
 export function GetTypedStringArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly string[]>
@@ -869,6 +1405,12 @@ export function GetTypedStringArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as String array.
+ * Accepts values converted using each item's toString method.
+ * Returns the supplied fallback on extraction failure.
+ * @category String
+ */
 export function GetTypedStringArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly string[]>,
@@ -881,6 +1423,12 @@ export function GetTypedStringArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Throws on extraction failure.
+ * @category Date
+ */
 export function GetTypedDateArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly Date[]>
@@ -891,6 +1439,12 @@ export function GetTypedDateArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Uses a fallback for missing/non-array values; some element errors propagate.
+ * @category Date
+ */
 export function GetTypedDateArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly Date[]>,
@@ -903,6 +1457,13 @@ export function GetTypedDateArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Boolean
+ */
 export function GetTypedBooleanPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, boolean>,
@@ -915,6 +1476,12 @@ export function GetTypedBooleanPropOrThrow<T>(
   ) as boolean;
 }
 
+/**
+ * Read a compatible typed key as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Returns the supplied fallback on extraction failure.
+ * @category Boolean
+ */
 export function GetTypedBooleanPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, boolean>,
@@ -927,6 +1494,12 @@ export function GetTypedBooleanPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Boolean array.
+ * Accepts boolean elements only.
+ * Throws on extraction failure.
+ * @category Boolean
+ */
 export function GetTypedBooleanArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly boolean[]>
@@ -937,6 +1510,12 @@ export function GetTypedBooleanArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Boolean array.
+ * Accepts boolean elements only.
+ * Returns the supplied fallback on extraction failure.
+ * @category Boolean
+ */
 export function GetTypedBooleanArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly boolean[]>,
@@ -949,6 +1528,12 @@ export function GetTypedBooleanArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Throws on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly bigint[]>
@@ -959,6 +1544,12 @@ export function GetTypedBigIntArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Returns the supplied fallback on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly bigint[]>,
@@ -971,6 +1562,12 @@ export function GetTypedBigIntArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Throws on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, RegExp>,
@@ -983,6 +1580,12 @@ export function GetTypedRegExpPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Returns the supplied fallback on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, RegExp>,
@@ -995,6 +1598,12 @@ export function GetTypedRegExpPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Throws on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly RegExp[]>
@@ -1005,6 +1614,12 @@ export function GetTypedRegExpArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Returns the supplied fallback on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly RegExp[]>,
@@ -1017,6 +1632,13 @@ export function GetTypedRegExpArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a property as a map.
+ * Accepts Map instances or enumerable object entries.
+ * Throws on extraction failure.
+ * Generic key and value types are not runtime-validated.
+ * @category Map
+ */
 export function GetMapPropOrThrow<K, V>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1036,6 +1658,13 @@ export function GetMapPropOrThrow<K, V>(
   throw new Error(message ?? `${prop} not found as Map in ${typeof props}`);
 }
 
+/**
+ * Read a property as a map.
+ * Accepts Map instances or enumerable object entries.
+ * Returns the supplied fallback on extraction failure.
+ * Generic key and value types are not runtime-validated.
+ * @category Map
+ */
 export function GetMapPropOrDefault<K, V, R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1047,6 +1676,13 @@ export function GetMapPropOrDefault<K, V, R>(
   return defaultValue;
 }
 
+/**
+ * Read a property as a map.
+ * Accepts Map instances or enumerable object entries.
+ * Evaluates the fallback callback only on extraction failure.
+ * Generic key and value types are not runtime-validated.
+ * @category Map
+ */
 export function GetMapPropOrDefaultFunction<K, V, R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1058,8 +1694,16 @@ export function GetMapPropOrDefaultFunction<K, V, R>(
   return defaultFunction();
 }
 
+/** Callback constructing a result from an object or null. */
 export type ConstructorFuncAllowNull<Y> = (params: object | null) => Y;
 
+/**
+ * Read a property as an object.
+ * Accepts objects or null.
+ * Throws on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectPropOrThrowAllowNull<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -1067,6 +1711,13 @@ export function GetObjectPropOrThrowAllowNull<Y>(
   return GetObjectFunctionPropOrThrowAllowNull<Y>(props, prop, (e) => e as Y);
 }
 
+/**
+ * Read a property as an object.
+ * Accepts objects or null.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectFunctionPropOrThrowAllowNull<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1084,6 +1735,13 @@ export function GetObjectFunctionPropOrThrowAllowNull<Y>(
   throw new Error(message ?? `${prop} not found as object in ${typeof props}`);
 }
 
+/**
+ * Read a property as an object.
+ * Accepts objects or null.
+ * Returns the supplied fallback on extraction failure.
+ * Generic result types do not validate an application's object shape.
+ * @category Object
+ */
 export function GetObjectPropOrDefaultAllowNull<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1095,6 +1753,13 @@ export function GetObjectPropOrDefaultAllowNull<Y>(
   return defaultValue;
 }
 
+/**
+ * Read a property as an object.
+ * Accepts objects or null.
+ * Returns the supplied fallback on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectFunctionPropOrDefaultAllowNull<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1107,6 +1772,13 @@ export function GetObjectFunctionPropOrDefaultAllowNull<Y>(
   return defaultValue;
 }
 
+/**
+ * Read a property as an object.
+ * Accepts objects or null.
+ * Evaluates the fallback callback only on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetObjectPropOrDefaultFunctionAllowNull<Y>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1127,6 +1799,17 @@ function withDefault<T, R>(read: () => T, fallback: () => R): T | R {
   return fallback();
 }
 
+/**
+ * Read a property as an unknown value.
+ * Accepts present values without conversion, including null and undefined.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetUnknownPropOrThrow({ value: { a: 1 } }, 'value');
+ * ```
+ * @category Raw values
+ */
 export function GetUnknownPropOrThrow(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1138,6 +1821,17 @@ export function GetUnknownPropOrThrow(
   throw new Error(message ?? `${prop} not found in ${typeof props}`);
 }
 
+/**
+ * Read a property as an unknown value.
+ * Accepts present values without conversion, including null and undefined.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetUnknownPropOrDefault({ value: { a: 1 } }, 'value', null);
+ * ```
+ * @category Raw values
+ */
 export function GetUnknownPropOrDefault(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1146,6 +1840,17 @@ export function GetUnknownPropOrDefault(
   return GetUnknownPropOrDefaultFunction(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as an unknown value.
+ * Accepts present values without conversion, including null and undefined.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetUnknownPropOrDefaultFunction({ value: { a: 1 } }, 'value', () => null);
+ * ```
+ * @category Raw values
+ */
 export function GetUnknownPropOrDefaultFunction(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1175,6 +1880,17 @@ function coerceBoolean(value: unknown): boolean {
   throw new Error('Value is not a recognized boolean representation');
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanPropOrThrowCoerce({ value: 'false' }, 'value');
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanPropOrThrowCoerce(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -1182,6 +1898,17 @@ export function GetBooleanPropOrThrowCoerce(
   return coerceBoolean(GetUnknownPropOrThrow(props, prop));
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanPropOrDefaultCoerce({ value: 'false' }, 'value', false);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanPropOrDefaultCoerce(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1190,6 +1917,17 @@ export function GetBooleanPropOrDefaultCoerce(
   return GetBooleanPropOrDefaultFunctionCoerce(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a property as a boolean.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanPropOrDefaultFunctionCoerce({ value: 'false' }, 'value', () => false);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanPropOrDefaultFunctionCoerce(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1201,6 +1939,17 @@ export function GetBooleanPropOrDefaultFunctionCoerce(
   );
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Throws on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrThrowCoerce({ value: ['false'] }, 'value');
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrThrowCoerce(
   props: Record<string, unknown> | undefined | null,
   prop: string
@@ -1212,6 +1961,17 @@ export function GetBooleanArrayPropOrThrowCoerce(
   return Array.from(value, coerceBoolean);
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Returns the supplied fallback on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrDefaultCoerce({ value: ['false'] }, 'value', []);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrDefaultCoerce<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1224,6 +1984,17 @@ export function GetBooleanArrayPropOrDefaultCoerce<R>(
   );
 }
 
+/**
+ * Read a property as Boolean array.
+ * Accepts booleans, 0/1 and their trimmed case-insensitive string forms.
+ * Evaluates the fallback callback only on extraction failure.
+ *
+ * @example
+ * ```typescript
+ * GetBooleanArrayPropOrDefaultFunctionCoerce({ value: ['false'] }, 'value', () => []);
+ * ```
+ * @category Boolean
+ */
 export function GetBooleanArrayPropOrDefaultFunctionCoerce<R>(
   props: Record<string, unknown> | undefined | null,
   prop: string,
@@ -1237,6 +2008,12 @@ export function GetBooleanArrayPropOrDefaultFunctionCoerce<R>(
 
 // Typed-key adapters retain the runtime conversion contract of their delegates.
 
+/**
+ * Read a compatible typed key as a string.
+ * Accepts strings and numbers.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category String
+ */
 export function GetTypedStringPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, string>,
@@ -1249,6 +2026,12 @@ export function GetTypedStringPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a number.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, number>,
@@ -1261,6 +2044,12 @@ export function GetTypedNumberPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, bigint>,
@@ -1273,6 +2062,12 @@ export function GetTypedBigIntPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a date.
+ * Accepts Date instances, date strings and Unix timestamps in seconds; invalid dates may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Date
+ */
 export function GetTypedDatePropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, Date>,
@@ -1285,6 +2080,12 @@ export function GetTypedDatePropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a boolean.
+ * Accepts boolean values unless a custom converter is supplied.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Boolean
+ */
 export function GetTypedBooleanPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, boolean>,
@@ -1297,6 +2098,12 @@ export function GetTypedBooleanPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a regular expression.
+ * Accepts RegExp instances and pattern strings.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, RegExp>,
@@ -1309,6 +2116,12 @@ export function GetTypedRegExpPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as String array.
+ * Accepts values converted using each item's toString method.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category String
+ */
 export function GetTypedStringArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly string[]>,
@@ -1321,6 +2134,12 @@ export function GetTypedStringArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Number array.
+ * Accepts numbers and numeric strings; NaN and infinity may be returned.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Number
+ */
 export function GetTypedNumberArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly number[]>,
@@ -1333,6 +2152,12 @@ export function GetTypedNumberArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as BigInt array.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly bigint[]>,
@@ -1345,6 +2170,12 @@ export function GetTypedBigIntArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Date array.
+ * Accepts date strings, Date-like instances and Unix timestamps in seconds.
+ * Uses a fallback for missing/non-array values; some element errors propagate.
+ * @category Date
+ */
 export function GetTypedDateArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly Date[]>,
@@ -1357,6 +2188,12 @@ export function GetTypedDateArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Boolean array.
+ * Accepts boolean elements only.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Boolean
+ */
 export function GetTypedBooleanArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly boolean[]>,
@@ -1369,6 +2206,12 @@ export function GetTypedBooleanArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as RegExp array.
+ * Accepts RegExp instances and pattern strings.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category RegExp
+ */
 export function GetTypedRegExpArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly RegExp[]>,
@@ -1381,6 +2224,12 @@ export function GetTypedRegExpArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Throws on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, bigint>,
@@ -1393,6 +2242,12 @@ export function GetTypedBigIntPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a bigint.
+ * Accepts bigints, numbers and strings accepted by BigInt.
+ * Returns the supplied fallback on extraction failure.
+ * @category BigInt
+ */
 export function GetTypedBigIntPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, bigint>,
@@ -1405,6 +2260,12 @@ export function GetTypedBigIntPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a map.
+ * Accepts Map instances or enumerable object entries; keys and values remain unknown.
+ * Throws on extraction failure.
+ * @category Map
+ */
 export function GetTypedMapPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>
@@ -1415,6 +2276,12 @@ export function GetTypedMapPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as a map.
+ * Accepts Map instances or enumerable object entries; keys and values remain unknown.
+ * Returns the supplied fallback on extraction failure.
+ * @category Map
+ */
 export function GetTypedMapPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>,
@@ -1423,6 +2290,12 @@ export function GetTypedMapPropOrDefault<T>(
   return GetTypedMapPropOrDefaultFunction<T>(props, prop, () => defaultValue);
 }
 
+/**
+ * Read a compatible typed key as a map.
+ * Accepts Map instances or enumerable object entries; keys and values remain unknown.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Map
+ */
 export function GetTypedMapPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, ReadonlyMap<unknown, unknown>>,
@@ -1434,6 +2307,12 @@ export function GetTypedMapPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts non-null objects.
+ * Throws on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object>
@@ -1444,6 +2323,12 @@ export function GetTypedObjectPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts non-null objects.
+ * Returns the supplied fallback on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object>,
@@ -1456,6 +2341,12 @@ export function GetTypedObjectPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts non-null objects.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object>,
@@ -1467,6 +2358,12 @@ export function GetTypedObjectPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts objects or null.
+ * Throws on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrThrowAllowNull<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object | null>
@@ -1477,6 +2374,12 @@ export function GetTypedObjectPropOrThrowAllowNull<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts objects or null.
+ * Returns the supplied fallback on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrDefaultAllowNull<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object | null>,
@@ -1489,6 +2392,12 @@ export function GetTypedObjectPropOrDefaultAllowNull<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts objects or null.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object | null>,
@@ -1500,6 +2409,12 @@ export function GetTypedObjectPropOrDefaultFunctionAllowNull<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Throws on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectArrayPropOrThrow<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly object[]>
@@ -1510,6 +2425,12 @@ export function GetTypedObjectArrayPropOrThrow<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Returns the supplied fallback on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectArrayPropOrDefault<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly object[]>,
@@ -1522,6 +2443,12 @@ export function GetTypedObjectArrayPropOrDefault<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Evaluates the fallback callback only on extraction failure.
+ * @category Object
+ */
 export function GetTypedObjectArrayPropOrDefaultFunction<T>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly object[]>,
@@ -1533,6 +2460,13 @@ export function GetTypedObjectArrayPropOrDefaultFunction<T>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts non-null objects.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetTypedObjectFunctionPropOrThrow<T, Y>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object>,
@@ -1545,6 +2479,13 @@ export function GetTypedObjectFunctionPropOrThrow<T, Y>(
   );
 }
 
+/**
+ * Read a compatible typed key as an object.
+ * Accepts objects or null.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetTypedObjectFunctionPropOrThrowAllowNull<T, Y>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, object | null>,
@@ -1557,6 +2498,13 @@ export function GetTypedObjectFunctionPropOrThrowAllowNull<T, Y>(
   );
 }
 
+/**
+ * Read a compatible typed key as Object array.
+ * Accepts array elements; legacy helpers do not validate every element's object shape.
+ * Throws on extraction failure.
+ * A custom constructor or converter controls the converted result.
+ * @category Object
+ */
 export function GetTypedObjectArrayFunctionPropOrThrow<T, Y>(
   props: PropsFor<T> | undefined | null,
   prop: keyof TypeInType<T, readonly object[]>,

@@ -1,0 +1,33 @@
+{
+  "name": "TSObjectUtils",
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.json",
+  "readme": "docs/index.md",
+  "projectDocuments": [
+    "docs/getting-started.md",
+    "docs/conversions.md",
+    "docs/typed-inputs.md"
+  ],
+  "alwaysCreateEntryPointModule": false,
+  "out": ".site",
+  "includeVersion": true,
+  "githubPages": true,
+  "searchInComments": true,
+  "searchInDocuments": true,
+  "navigationLinks": {
+    "GitHub": "https://github.com/arran4/tsobjectutils",
+    "npm": "https://www.npmjs.com/package/@arran4/tsobjectutils"
+  },
+  "intentionallyNotExported": [
+    "NarrowedFallback",
+    "ArrayInput",
+    "MatchingKey",
+    "DeepInput"
+  ],
+  "validation": {
+    "notExported": true,
+    "invalidLink": true,
+    "notDocumented": false
+  },
+  "treatWarningsAsErrors": true
+}
