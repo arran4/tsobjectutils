@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      download_preview:
+        description: Download documentation for manual inspection
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,12 +33,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run docs:site
-      - name: Upload review preview
-        if: github.event_name == 'pull_request'
+      - name: Upload requested review preview
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.download_preview == true }}
         uses: actions/upload-artifact@v4
         with:
           name: documentation-preview
           path: .site/
+          retention-days: 1
           include-hidden-files: true
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
